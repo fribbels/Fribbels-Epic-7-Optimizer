@@ -67,6 +67,9 @@ window.jQuery = $;
   <input type="radio" name="tabset" id="tab5">
   <label for="tab5" class="tabLabel" id="tab5label" data-t>Enhancing</label>
 
+  <input type="radio" name="tabset" id="optimizerTemplatesTab">
+  <label for="optimizerTemplatesTab" class="tabLabel" data-t>Optimizer templates</label>
+
   <input type="radio" name="tabset" id="tab6" >
   <label for="tab6" class="tabLabel" data-t>Importer</label>
   <!-- Tab 6 -->
@@ -285,6 +288,7 @@ window.jQuery = $;
               <input type="submit" class="gearActionButtonSmaller" value="Add bonus stats" id="addBonusStatsOptimizerButton" data-t>
               <input type="submit" class="gearActionButtonSmaller" value="Add substat mods" id="addSubstatModsOptimizerButton" data-t>
               <input type="submit" class="gearActionButtonSmaller" value="Change skill options" id="skillOptionsButton" data-t>
+              <select id="optimizerTemplatePicker" class="optimizerTemplatePicker" disabled></select>
             </div>
 
             <div class="vertical"></div>
@@ -2216,6 +2220,29 @@ window.jQuery = $;
 
     </div>
 
+
+    <div id="optimizerTemplatesPanel" class="tab-panel">
+      <h2 data-t>Optimizer templates</h2>
+      <p data-t>Set up filters and substat preferences in the optimizer, then save them here to reuse across heroes. Saving under an existing name updates that template after you confirm.</p>
+      <div class="optimizerTemplateLayout">
+        <h3 id="optimizerTemplateLibraryHeading" data-t>Saved templates</h3>
+        <section class="optimizerTemplateEditor" aria-labelledby="optimizerTemplateLibraryHeading">
+          <label for="optimizerTemplateName" data-t>Template name</label>
+          <input type="text" id="optimizerTemplateName" maxlength="80">
+          <input type="submit" id="saveOptimizerTemplate" value="Save current filters" data-t>
+          <select id="optimizerTemplateList" class="optimizerTemplateLibraryPicker" aria-labelledby="optimizerTemplateLibraryHeading"></select>
+          <div class="optimizerTemplateActions">
+            <button type="button" id="importOptimizerTemplates" data-t>Import templates</button>
+            <button type="button" id="exportOptimizerTemplates" data-t>Export templates</button>
+            <button type="button" id="deleteOptimizerTemplate" data-t>Delete template</button>
+          </div>
+          <output id="optimizerTemplateTransferStatus" role="status"></output>
+        </section>
+        <h3 id="optimizerTemplateDetailsHeading" data-t>Template details</h3>
+        <p id="optimizerTemplateDetailsEmpty" data-t>Select a saved template to see its settings.</p>
+        <div id="optimizerTemplateDetails" class="optimizerTemplateDetails"></div>
+      </div>
+    </div>
 
     <div id="aboutTab" class="tab-panel">
 
