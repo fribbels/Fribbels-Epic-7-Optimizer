@@ -8,10 +8,11 @@ module.exports = {
         require(Files.path(Files.getDataPath() + '/locales/fr/gridlocale.js'))
         require(Files.path(Files.getDataPath() + '/locales/ja/gridlocale.js'))
         require(Files.path(Files.getDataPath() + '/locales/ru/gridlocale.js'))
+        require(Files.path(Files.getDataPath() + '/locales/pt-BR/gridlocale.js'))
 
         window.i18next.use(window.i18nextHttpBackend).use(window.i18nextBrowserLanguageDetector).init({
             debug: false,
-            preload: ['en', 'zh', 'zh-TW', 'fr', 'ko', 'ja', 'ru', 'dev'],
+            preload: ['en', 'zh', 'zh-TW', 'fr', 'ko', 'ja', 'ru', 'pt-BR', 'dev'],
             detection: {
                 // order and from where user language should be detected
                 order: ['querystring', 'cookie', 'sessionStorage', 'navigator', 'htmlTag', 'path', 'subdomain'],
@@ -113,6 +114,16 @@ module.exports = {
                         }
                     });
                     console.log("there has untranslated strings in data-t type", untransTexts);
+
+                    // multipleSelect widgets copy their option texts when created, which can happen
+                    // before the translations finish loading. Refresh them so they show the translated text.
+                    if (window.$ && $.fn.multipleSelect) {
+                        $('select').each(function() {
+                            if ($(this).data('multipleSelect')) {
+                                $(this).multipleSelect('refresh');
+                            }
+                        });
+                    }
             } else {
                 if (!text_en) {
                     var text_en = text
