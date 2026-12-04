@@ -113,6 +113,16 @@ module.exports = {
                         }
                     });
                     console.log("there has untranslated strings in data-t type", untransTexts);
+
+                    // multipleSelect widgets copy their option texts when created, which can happen
+                    // before the translations finish loading. Refresh them so they show the translated text.
+                    if (window.$ && $.fn.multipleSelect) {
+                        $('select').each(function() {
+                            if ($(this).data('multipleSelect')) {
+                                $(this).multipleSelect('refresh');
+                            }
+                        });
+                    }
             } else {
                 if (!text_en) {
                     var text_en = text
