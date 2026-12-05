@@ -1,4 +1,5 @@
 const rangesliderJs = require('rangeslider-js');
+const OptimizerTemplates = require('./optimizerTemplates');
 var permutations = 0;
 var progressTimer;
 var currentFilteredItems = [];
@@ -8,8 +9,8 @@ const ipc = electron.ipcRenderer;
 var currentExecutionId;
 var resized = false;
 
-function inputDisplayNumber(value) {
-    if (value == 0 || value == 2147483647) {
+function inputDisplayNumber(value, isMaximum = false) {
+    if ((!isMaximum && value == 0) || value == 2147483647) {
         return "";
     }
     return value;
@@ -171,16 +172,22 @@ module.exports = {
         });
 
 
-        $('#inputHeroAdd').change(async () => {
-            const heroId = document.getElementById('inputHeroAdd').value;
-            const heroResponse = await Api.getHeroById(heroId, $('#inputPredictReforges').prop('checked'));
+        let heroSelection = Promise.resolve();
+        $('#inputHeroAdd').change(() => {
+            const heroId = getSelectedHeroId();
+            heroSelection = (async () => {
+                const heroResponse = await Api.getHeroById(heroId, $('#inputPredictReforges').prop('checked'));
+                if (getSelectedHeroId() !== heroId || !heroResponse.hero) return;
 
-            recalculateFilters();
-            redrawHeroImage();
-            module.exports.redrawHeroSelector();
-            module.exports.loadPreviousHeroFilters(heroResponse, null, true);
-            OptimizerGrid.setPinnedHero(heroResponse.hero);
-            StatPreview.draw(heroResponse.hero, heroResponse.hero)
+                await module.exports.loadPreviousHeroFilters(heroResponse, null, true);
+                if (getSelectedHeroId() !== heroId) return;
+
+                await module.exports.redrawHeroSelector();
+                if (getSelectedHeroId() !== heroId) return;
+
+                OptimizerGrid.setPinnedHero(heroResponse.hero);
+                StatPreview.draw(heroResponse.hero, heroResponse.hero);
+            })();
         });
 
         // $('#forceNumberSelect').change(recalculateFilters);
@@ -280,6 +287,16 @@ module.exports = {
         module.exports.buildSlider('#effSlider', true)
         module.exports.buildSlider('#resSlider', true)
         module.exports.buildTopSlider('#filterSlider', true)
+        OptimizerTemplates.initialize(async () => {
+            calculatePlaceholderRatings();
+            const heroId = getSelectedHeroId();
+            const response = await Api.getHeroById(heroId, $('#inputPredictReforges').prop('checked'));
+            if (getSelectedHeroId() !== heroId || !response.hero) return;
+            OptimizerGrid.setPinnedHero(response.hero);
+            StatPreview.draw(response.hero, response.hero);
+            redrawHeroImage(response);
+            await recalculateFilters(null, response);
+        }, () => heroSelection);
     },
 
     buildSlider: (slider, recalc) => {
@@ -620,9 +637,8 @@ module.exports = {
         }
 
         const hero = heroResponse.hero;
-        const request = hero.optimizationRequest;
-
         if (!hero) return;
+        const request = hero.optimizationRequest;
         if (!request) {
             const optimizerSettings = Settings.getOptimizerOptions();
 
@@ -636,63 +652,65 @@ module.exports = {
         }
 
         $("#inputMinAtkLimit" + index).val(inputDisplayNumber(request.inputAtkMinLimit))
-        $("#inputMaxAtkLimit" + index).val(inputDisplayNumber(request.inputAtkMaxLimit))
+        $("#inputMaxAtkLimit" + index).val(inputDisplayNumber(request.inputAtkMaxLimit, true))
         $("#inputMinHpLimit" + index).val(inputDisplayNumber(request.inputHpMinLimit))
-        $("#inputMaxHpLimit" + index).val(inputDisplayNumber(request.inputHpMaxLimit))
-        $("#inputMaxHpLimit" + index).val(inputDisplayNumber(request.inputHpMaxLimit));
+        $("#inputMaxHpLimit" + index).val(inputDisplayNumber(request.inputHpMaxLimit, true))
+        $("#inputMaxHpLimit" + index).val(inputDisplayNumber(request.inputHpMaxLimit, true));
         $("#inputMinDefLimit" + index).val(inputDisplayNumber(request.inputDefMinLimit));
-        $("#inputMaxDefLimit" + index).val(inputDisplayNumber(request.inputDefMaxLimit));
+        $("#inputMaxDefLimit" + index).val(inputDisplayNumber(request.inputDefMaxLimit, true));
         $("#inputMinSpdLimit" + index).val(inputDisplayNumber(request.inputSpdMinLimit));
-        $("#inputMaxSpdLimit" + index).val(inputDisplayNumber(request.inputSpdMaxLimit));
+        $("#inputMaxSpdLimit" + index).val(inputDisplayNumber(request.inputSpdMaxLimit, true));
         $("#inputMinCrLimit" + index).val(inputDisplayNumber(request.inputCrMinLimit));
-        $("#inputMaxCrLimit" + index).val(inputDisplayNumber(request.inputCrMaxLimit));
+        $("#inputMaxCrLimit" + index).val(inputDisplayNumber(request.inputCrMaxLimit, true));
         $("#inputMinCdLimit" + index).val(inputDisplayNumber(request.inputCdMinLimit));
-        $("#inputMaxCdLimit" + index).val(inputDisplayNumber(request.inputCdMaxLimit));
+        $("#inputMaxCdLimit" + index).val(inputDisplayNumber(request.inputCdMaxLimit, true));
         $("#inputMinEffLimit" + index).val(inputDisplayNumber(request.inputEffMinLimit));
-        $("#inputMaxEffLimit" + index).val(inputDisplayNumber(request.inputEffMaxLimit));
+        $("#inputMaxEffLimit" + index).val(inputDisplayNumber(request.inputEffMaxLimit, true));
         $("#inputMinResLimit" + index).val(inputDisplayNumber(request.inputResMinLimit));
-        $("#inputMaxResLimit" + index).val(inputDisplayNumber(request.inputResMaxLimit));
+        $("#inputMaxResLimit" + index).val(inputDisplayNumber(request.inputResMaxLimit, true));
 
+        $("#inputMinItemGSLimit" + index).val(inputDisplayNumber(request.inputMinItemGSLimit));
+        $("#inputMaxItemGSLimit" + index).val(inputDisplayNumber(request.inputMaxItemGSLimit, true));
         $("#inputMinCpLimit" + index).val(inputDisplayNumber(request.inputMinCpLimit));
-        $("#inputMaxCpLimit" + index).val(inputDisplayNumber(request.inputMaxCpLimit));
+        $("#inputMaxCpLimit" + index).val(inputDisplayNumber(request.inputMaxCpLimit, true));
         $("#inputMinHppsLimit" + index).val(inputDisplayNumber(request.inputMinHppsLimit));
-        $("#inputMaxHppsLimit" + index).val(inputDisplayNumber(request.inputMaxHppsLimit));
+        $("#inputMaxHppsLimit" + index).val(inputDisplayNumber(request.inputMaxHppsLimit, true));
         $("#inputMinEhpLimit" + index).val(inputDisplayNumber(request.inputMinEhpLimit));
-        $("#inputMaxEhpLimit" + index).val(inputDisplayNumber(request.inputMaxEhpLimit));
+        $("#inputMaxEhpLimit" + index).val(inputDisplayNumber(request.inputMaxEhpLimit, true));
         $("#inputMinEhppsLimit" + index).val(inputDisplayNumber(request.inputMinEhppsLimit));
-        $("#inputMaxEhppsLimit" + index).val(inputDisplayNumber(request.inputMaxEhppsLimit));
+        $("#inputMaxEhppsLimit" + index).val(inputDisplayNumber(request.inputMaxEhppsLimit, true));
         $("#inputMinDmgLimit" + index).val(inputDisplayNumber(request.inputMinDmgLimit));
-        $("#inputMaxDmgLimit" + index).val(inputDisplayNumber(request.inputMaxDmgLimit));
+        $("#inputMaxDmgLimit" + index).val(inputDisplayNumber(request.inputMaxDmgLimit, true));
         $("#inputMinDmgpsLimit" + index).val(inputDisplayNumber(request.inputMinDmgpsLimit));
-        $("#inputMaxDmgpsLimit" + index).val(inputDisplayNumber(request.inputMaxDmgpsLimit));
+        $("#inputMaxDmgpsLimit" + index).val(inputDisplayNumber(request.inputMaxDmgpsLimit, true));
         $("#inputMinMcdmgLimit" + index).val(inputDisplayNumber(request.inputMinMcdmgLimit));
-        $("#inputMaxMcdmgLimit" + index).val(inputDisplayNumber(request.inputMaxMcdmgLimit));
+        $("#inputMaxMcdmgLimit" + index).val(inputDisplayNumber(request.inputMaxMcdmgLimit, true));
         $("#inputMinMcdmgpsLimit" + index).val(inputDisplayNumber(request.inputMinMcdmgpsLimit));
-        $("#inputMaxMcdmgpsLimit" + index).val(inputDisplayNumber(request.inputMaxMcdmgpsLimit));
+        $("#inputMaxMcdmgpsLimit" + index).val(inputDisplayNumber(request.inputMaxMcdmgpsLimit, true));
 
         $("#inputMinS1Limit" + index).val(inputDisplayNumber(request.inputMinS1Limit));
-        $("#inputMaxS1Limit" + index).val(inputDisplayNumber(request.inputMaxS1Limit));
+        $("#inputMaxS1Limit" + index).val(inputDisplayNumber(request.inputMaxS1Limit, true));
         $("#inputMinS2Limit" + index).val(inputDisplayNumber(request.inputMinS2Limit));
-        $("#inputMaxS2Limit" + index).val(inputDisplayNumber(request.inputMaxS2Limit));
+        $("#inputMaxS2Limit" + index).val(inputDisplayNumber(request.inputMaxS2Limit, true));
         $("#inputMinS3Limit" + index).val(inputDisplayNumber(request.inputMinS3Limit));
-        $("#inputMaxS3Limit" + index).val(inputDisplayNumber(request.inputMaxS3Limit));
+        $("#inputMaxS3Limit" + index).val(inputDisplayNumber(request.inputMaxS3Limit, true));
 
         $("#inputMinDmgHLimit" + index).val(inputDisplayNumber(request.inputMinDmgHLimit));
-        $("#inputMaxDmgHLimit" + index).val(inputDisplayNumber(request.inputMaxDmgHLimit));
+        $("#inputMaxDmgHLimit" + index).val(inputDisplayNumber(request.inputMaxDmgHLimit, true));
         $("#inputMinDmgDLimit" + index).val(inputDisplayNumber(request.inputMinDmgDLimit));
-        $("#inputMaxDmgDLimit" + index).val(inputDisplayNumber(request.inputMaxDmgDLimit));
+        $("#inputMaxDmgDLimit" + index).val(inputDisplayNumber(request.inputMaxDmgDLimit, true));
         $("#inputMinUpgradesLimit" + index).val(inputDisplayNumber(request.inputMinUpgradesLimit));
-        $("#inputMaxUpgradesLimit" + index).val(inputDisplayNumber(request.inputMaxUpgradesLimit));
+        $("#inputMaxUpgradesLimit" + index).val(inputDisplayNumber(request.inputMaxUpgradesLimit, true));
         $("#inputMinConversionsLimit" + index).val(inputDisplayNumber(request.inputMinConversionsLimit));
-        $("#inputMaxConversionsLimit" + index).val(inputDisplayNumber(request.inputMaxConversionsLimit));
+        $("#inputMaxConversionsLimit" + index).val(inputDisplayNumber(request.inputMaxConversionsLimit, true));
         $("#inputMinEquippedLimit" + index).val(inputDisplayNumber(request.inputMinEquippedLimit));
-        $("#inputMaxEquippedLimit" + index).val(inputDisplayNumber(request.inputMaxEquippedLimit));
+        $("#inputMaxEquippedLimit" + index).val(inputDisplayNumber(request.inputMaxEquippedLimit, true));
         $("#inputMinScoreLimit" + index).val(inputDisplayNumber(request.inputMinScoreLimit));
-        $("#inputMaxScoreLimit" + index).val(inputDisplayNumber(request.inputMaxScoreLimit));
+        $("#inputMaxScoreLimit" + index).val(inputDisplayNumber(request.inputMaxScoreLimit, true));
         $("#inputMinBSLimit" + index).val(inputDisplayNumber(request.inputMinBSLimit));
-        $("#inputMaxBSLimit" + index).val(inputDisplayNumber(request.inputMaxBSLimit));
+        $("#inputMaxBSLimit" + index).val(inputDisplayNumber(request.inputMaxBSLimit, true));
         $("#inputMinPriorityLimit" + index).val(inputDisplayNumber(request.inputMinPriorityLimit));
-        $("#inputMaxPriorityLimit" + index).val(inputDisplayNumber(request.inputMaxPriorityLimit));
+        $("#inputMaxPriorityLimit" + index).val(inputDisplayNumber(request.inputMaxPriorityLimit, true));
 
         const optimizerSettings = Settings.getOptimizerOptions();
 
@@ -894,7 +912,7 @@ module.exports = {
 
         console.warn("skillOptions", skillOptions)
 
-        Api.setSkillOptions(skillOptions, heroId)
+        await Api.setSkillOptions(skillOptions, heroId)
         Notifier.success("Saved skill options");
         Saves.autoSave();
     }
@@ -995,7 +1013,7 @@ async function lockGearFromIcon(id, checkboxPrefix) {
     }
 }
 
-async function redrawHeroImage() {
+async function redrawHeroImage(heroResponse) {
     const name = $( "#inputHeroAdd option:selected" ).attr("label")
     const id = $( "#inputHeroAdd option:selected" ).attr('value')
     if (!name || name.length == 0) {
@@ -1009,7 +1027,8 @@ async function redrawHeroImage() {
     $('#inputHeroImage').attr("src", image);
 
 
-    const heroResponse = await Api.getHeroById(id, $('#inputPredictReforges').prop('checked'));
+    heroResponse = heroResponse || await Api.getHeroById(id, $('#inputPredictReforges').prop('checked'));
+    if (getSelectedHeroId() !== id || !heroResponse.hero) return;
     const hero = heroResponse.hero;
     const artifact = hero.artifactName
     const artifactData = HeroData.getArtifactByName(artifact)
@@ -1076,7 +1095,7 @@ async function recalculateFilters(e, heroResponse) {
 
     const allItemsResponse = await Api.getAllItems();
 
-    module.exports.applyItemFilters(params, heroResponse, allItemsResponse, false).then(result => {
+    return module.exports.applyItemFilters(params, heroResponse, allItemsResponse, false).then(result => {
         var items = result.items;
         var allItems = result.allItems;
 
