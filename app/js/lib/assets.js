@@ -36,6 +36,7 @@ const assetsByElement = {
     "fire": "./assets/elementfire.png",
     "ice": "./assets/elementice.png",
     "light": "./assets/elementlight.png",
+    "aether": "./assets/elementaether.png",
 }
 
 const assetsByLevel = {
