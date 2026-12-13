@@ -116,6 +116,10 @@ input {
     margin-bottom: 2px;
 }
 
+.optimizerTemplateActions button {
+    background-color: var(--btn-color);
+}
+
 textarea {
     background-color: var(--input-color);
     color: var(--font-color);

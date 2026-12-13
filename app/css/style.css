@@ -73,16 +73,180 @@
   user-select: none;
 }
 
-.tabset > input:first-child:checked ~ .tab-panels > .tab-panel:first-child,
-.tabset > input:nth-child(3):checked ~ .tab-panels > .tab-panel:nth-child(2),
-.tabset > input:nth-child(5):checked ~ .tab-panels > .tab-panel:nth-child(3),
-.tabset > input:nth-child(7):checked ~ .tab-panels > .tab-panel:nth-child(4),
-.tabset > input:nth-child(9):checked ~ .tab-panels > .tab-panel:nth-child(5),
-.tabset > input:nth-child(11):checked ~ .tab-panels > .tab-panel:nth-child(6),
-.tabset > input:nth-child(13):checked ~ .tab-panels > .tab-panel:nth-child(7),
-.tabset > input:nth-child(15):checked ~ .tab-panels > .tab-panel:nth-child(8),
-.tabset > input:nth-child(17):checked ~ .tab-panels > .tab-panel:nth-child(9) {
+#tab1:checked ~ .tab-panels > #optimizer-section,
+#tab2:checked ~ .tab-panels > #multi-optimizer-section,
+#tab3:checked ~ .tab-panels > #gear-section,
+#tab4:checked ~ .tab-panels > #heroes-section,
+#tab5:checked ~ .tab-panels > #enhancingSection,
+#tab6:checked ~ .tab-panels > #importer-section,
+#tab7:checked ~ .tab-panels > #settingsTab,
+#tab8:checked ~ .tab-panels > #aboutTab,
+#optimizerTemplatesTab:checked ~ .tab-panels > #optimizerTemplatesPanel {
   display: block;
+}
+
+.optimizerTemplatePicker {
+  width: 100%;
+  margin-bottom: 3px;
+}
+
+#optimizerTemplatesPanel {
+  padding-inline: 12px;
+}
+
+/* The editor and first detail cards share a row so their borders align. */
+.optimizerTemplateLayout {
+  display: grid;
+  grid-template-columns: minmax(230px, 270px) repeat(var(--template-detail-columns, 4), minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.optimizerTemplateLayout > h3 {
+  margin: 0;
+  line-height: 1.4;
+}
+
+#optimizerTemplateLibraryHeading {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.optimizerTemplateLayout > .optimizerTemplateEditor {
+  grid-column: 1;
+  grid-row: 2;
+  align-content: start;
+}
+
+#optimizerTemplateDetailsHeading {
+  grid-column: 2 / -1;
+  grid-row: 1;
+}
+
+#optimizerTemplateDetailsEmpty {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+}
+
+.optimizerTemplateDetails {
+  display: contents;
+}
+
+@media (min-width: 1280px) {
+  .optimizerTemplateDetails > section:nth-child(4n + 1) { grid-column-start: 2; }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .optimizerTemplateLayout { --template-detail-columns: 3; }
+  .optimizerTemplateDetails > section:nth-child(3n + 1) { grid-column-start: 2; }
+}
+
+@media (min-width: 760px) and (max-width: 1023px) {
+  .optimizerTemplateLayout { --template-detail-columns: 2; }
+  .optimizerTemplateDetails > section:nth-child(2n + 1) { grid-column-start: 2; }
+}
+
+@media (min-width: 621px) and (max-width: 759px) {
+  .optimizerTemplateLayout { --template-detail-columns: 1; }
+  .optimizerTemplateDetails > section { grid-column-start: 2; }
+}
+
+@media (max-width: 620px) {
+  .optimizerTemplateLayout { display: block; }
+  .optimizerTemplateLayout > h3 { margin-bottom: 8px; }
+  .optimizerTemplateLayout > .optimizerTemplateEditor { margin-bottom: 16px; }
+  .optimizerTemplateDetails { display: grid; gap: 12px; }
+}
+
+.optimizerTemplateEditor,
+.optimizerTemplateDetails section {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #aaa);
+  border-radius: 6px;
+}
+
+.optimizerTemplateDetails h4 {
+  margin: 0 0 6px;
+}
+
+.optimizerTemplateDetails dl {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.optimizerTemplateDetails dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.optimizerTemplateEditor {
+  display: grid;
+  gap: 8px;
+}
+
+.optimizerTemplateEditor label {
+  font-weight: 600;
+}
+
+#optimizerTemplateName {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 5px 7px;
+  border: 1px solid var(--border-color, #aaa);
+  border-radius: 4px;
+}
+
+.optimizerTemplateEditor .optimizerTemplateLibraryPicker {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.optimizerTemplatePicker .ms-drop,
+.optimizerTemplateLibraryPicker .ms-drop {
+  z-index: 20;
+}
+
+.optimizerTemplateActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.optimizerTemplateEditor input[type=submit],
+.optimizerTemplateActions button {
+  min-height: 28px;
+  height: auto;
+  padding: 4px 7px;
+  cursor: pointer;
+  white-space: normal;
+}
+
+.optimizerTemplateActions button {
+  background-color: #eee;
+  color: inherit;
+  border: 1px solid var(--border-color, #777);
+  border-radius: 3px;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.optimizerTemplateActions button:disabled {
+  opacity: 0.55;
+}
+
+.optimizerTemplateEditor :disabled {
+  cursor: default;
+}
+
+#optimizerTemplateTransferStatus:empty {
+  display: none;
 }
 
 /*
